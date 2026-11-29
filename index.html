@@ -447,6 +447,7 @@ footer b{color:#fff}
 <section id="vAdmin" class="hidden"><div class="wrap"><div class="panel">
   <h2>Διαχείριση γραφείου</h2>
   <p class="sub">Έλεγχος αγγελιών και μηνύματα ενδιαφέροντος.</p>
+  <p><button class="btn line small" id="recodeBtn" type="button">Νέοι κωδικοί (AB-6 ψηφία) σε όλες τις αγγελίες</button></p>
   <div class="atabs" role="tablist">
     <button role="tab" data-t="pending" aria-selected="true">Προς έγκριση <span class="badge hidden" id="tabPend">0</span></button>
     <button role="tab" data-t="approved" aria-selected="false">Δημοσιευμένες</button>
@@ -1029,6 +1030,22 @@ $('#fCode').addEventListener('input',()=>{readFilters();renderResults()});
 $('#vList').onclick=()=>{mapMode=false;$('#vList').setAttribute('aria-pressed',true);$('#vMap').setAttribute('aria-pressed',false);$('#cards').classList.remove('hidden');$('#mapView').classList.add('hidden')};
 $('#vMap').onclick=()=>{mapMode=true;$('#vMap').setAttribute('aria-pressed',true);$('#vList').setAttribute('aria-pressed',false);$('#cards').classList.add('hidden');$('#mapView').classList.remove('hidden');renderMap()};
 $('#clearFav').onclick=()=>{F.onlyFav=false;renderResults();show('search')};
+
+$('#recodeBtn').onclick=async()=>{
+  if(!isOffice) return;
+  const old=allL.filter(l=>!/^AB-\d{6}$/.test(l.code||''));
+  if(!old.length){toast('Όλες οι αγγελίες έχουν ήδη νέο κωδικό.');return}
+  if(!confirm('Θα αλλάξουν οι κωδικοί '+old.length+' αγγελιών. Οι παλιοί κωδικοί που ίσως έχεις δώσει σε πελάτες δεν θα ισχύουν πια. Συνέχεια;')) return;
+  try{
+    const used=new Set(allL.map(l=>l.code));
+    for(let i=0;i<old.length;i+=400){
+      const b=db.batch();
+      old.slice(i,i+400).forEach(l=>{let c;do{c='AB-'+String(100000+Math.floor(Math.random()*900000))}while(used.has(c));used.add(c);b.update(db.collection('listings').doc(l.id),{code:c})});
+      await b.commit();
+    }
+    toast('Άλλαξαν οι κωδικοί '+old.length+' αγγελιών.',5000);
+  }catch(e){console.error(e);toast('Δεν ολοκληρώθηκε η αλλαγή κωδικών.',5000)}
+};
 function newCode(){
   const used=new Set([].concat(typeof pub!=='undefined'?pub:[],typeof allL!=='undefined'?allL:[],typeof mine!=='undefined'?mine:[]).map(l=>String(l.code||'')));
   let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(used.has('AB-'+c));
