@@ -322,7 +322,7 @@ footer b{color:#fff}
           <select id="fBeds"><option value="0">Αδιάφορο</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
         <label class="fld"><span>Ταξινόμηση</span>
           <select id="fSort"><option value="new">Πιο πρόσφατες</option><option value="pa">Τιμή: χαμηλή προς υψηλή</option><option value="pd">Τιμή: υψηλή προς χαμηλή</option><option value="aa">Εμβαδόν: μικρό προς μεγάλο</option><option value="ad">Εμβαδόν: μεγάλο προς μικρό</option></select></label>
-        <label class="fld"><span>Κωδικός αγγελίας</span><input id="fCode" placeholder="π.χ. AB-1K2F3"></label>
+        <label class="fld"><span>Κωδικός αγγελίας</span><input id="fCode" placeholder="π.χ. AB-482916 ή μόνο 482916"></label>
         <button class="btn" type="submit">Αναζήτηση</button>
       </div>
     </form>
@@ -926,11 +926,11 @@ $('#lform').addEventListener('submit',async e=>{
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
     if(editing){
-      data.status=isOffice?editing.status:'pending'; data.code=editing.code; data.createdAt=editing.createdAt;
+      data.status=isOffice?editing.status:'pending'; data.code=/^AB-\d{6}$/.test(editing.code||'')?editing.code:newCode(); data.createdAt=editing.createdAt;
       if(!isOffice) data.rejectReason='';
     } else {
       data.status=isOffice?'approved':'pending';
-      data.code='AB-'+Date.now().toString(36).slice(-5).toUpperCase();
+      data.code=newCode();
       data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
     }
     const batch=db.batch();
@@ -1029,6 +1029,11 @@ $('#fCode').addEventListener('input',()=>{readFilters();renderResults()});
 $('#vList').onclick=()=>{mapMode=false;$('#vList').setAttribute('aria-pressed',true);$('#vMap').setAttribute('aria-pressed',false);$('#cards').classList.remove('hidden');$('#mapView').classList.add('hidden')};
 $('#vMap').onclick=()=>{mapMode=true;$('#vMap').setAttribute('aria-pressed',true);$('#vList').setAttribute('aria-pressed',false);$('#cards').classList.add('hidden');$('#mapView').classList.remove('hidden');renderMap()};
 $('#clearFav').onclick=()=>{F.onlyFav=false;renderResults();show('search')};
+function newCode(){
+  const used=new Set([].concat(typeof pub!=='undefined'?pub:[],typeof allL!=='undefined'?allL:[],typeof mine!=='undefined'?mine:[]).map(l=>String(l.code||'')));
+  let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(used.has('AB-'+c));
+  return 'AB-'+c;
+}
 function showFavs(){F.onlyFav=true;show('search');renderResults()}
 $('#navFav').onclick=showFavs; $('#mFav').onclick=()=>{closePop();showFavs()};
 $('#homeBtn').onclick=()=>{F.onlyFav=false;show('search');renderResults()};
