@@ -13,6 +13,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Attiki Homes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://attiki-brokers-insurance.firebaseapp.com" crossorigin>
+<link rel="dns-prefetch" href="https://accounts.google.com">
+<link rel="dns-prefetch" href="https://apis.google.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
@@ -603,7 +608,7 @@ footer b{color:#fff}
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:05</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:20</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -613,7 +618,7 @@ footer b{color:#fff}
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 "use strict";
 const firebaseConfig = {
@@ -884,7 +889,9 @@ async function sendInterest(l){
 
 /* ---------------- auth ---------------- */
 function signIn(){
-  return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+  toast('Άνοιγμα σύνδεσης Google… περίμενε λίγο.',4000);
+  const bt=$('#loginBtn');if(bt){bt.disabled=true;bt.textContent='Σύνδεση…';setTimeout(()=>{bt.disabled=false;bt.textContent='Σύνδεση'},8000)}
+  return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>{if(bt){bt.disabled=false;bt.textContent='Σύνδεση'}}).catch(e=>{if(bt){bt.disabled=false;bt.textContent='Σύνδεση'}
     if(e.code==='auth/popup-blocked') toast('Ο browser μπλόκαρε το παράθυρο σύνδεσης. Επέτρεψε τα αναδυόμενα και ξαναπάτησε Σύνδεση.',6000);
     else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request') toast('Η σύνδεση δεν ολοκληρώθηκε. Αν είσαι μέσα σε Instagram ή Facebook, άνοιξε τη σελίδα στον Safari ή στον Chrome.',7000);
   });
