@@ -292,7 +292,9 @@ footer b{color:#fff}
     <button class="navlink hide-m" id="navFav">Αγαπημένα</button>
     <button class="navlink hide-m hidden" id="navCrm">Πελατολόγιο</button>
     <button class="navlink hide-m hidden" id="navAdmin">Διαχείριση<span class="badge hidden" id="pendBadge">0</span></button>
-    <button class="btn brass" id="newBtn">Καταχώρηση<span class="xs-hide"> αγγελίας</span></button>
+    <button class="btn ghost" id="navReq" type="button">Ζήτηση<span class="xs-hide"> ακινήτου</span></button>
+    <button class="btn brass" id="navAssign" type="button">Ανάθεση<span class="xs-hide"> ακινήτου</span></button>
+    <button class="btn line hide-m hidden" id="newBtn" type="button">Νέα<span class="xs-hide"> αγγελία</span></button>
     <div class="usermenu">
       <button class="btn ghost" id="loginBtn">Σύνδεση</button>
       <button class="btn ghost hidden" id="userBtn" aria-haspopup="true" aria-expanded="false"></button>
@@ -300,6 +302,7 @@ footer b{color:#fff}
         <div class="who" id="who"></div>
         <button id="mFav">Αγαπημένα</button>
         <button id="mMine">Οι αγγελίες μου</button>
+        <button id="mNew2" class="hidden">Νέα αγγελία (γραφείο)</button>
         <button id="mCrm" class="hidden">Πελατολόγιο (follow-up)</button>
         <button id="mAdmin" class="hidden">Διαχείριση γραφείου <span class="badge hidden" id="pendBadge2">0</span></button>
         <button id="mOut">Έξοδος</button>
@@ -362,7 +365,7 @@ footer b{color:#fff}
     </div>
     <div class="cards" id="cards"></div>
     <div id="mapView" class="hidden"></div>
-    <div class="reqbox"><div><h3>Η εταιρεία μας</h3><p style="color:var(--ink);max-width:70ch">Αναλαμβάνουμε την πώληση, την ενοικίαση και την αντιπαροχή του ακινήτου σας με τους καλύτερους όρους της αγοράς. Καλέστε μας στο <a href="tel:+302105782282"><b>210 578 2282</b></a>. Θα χαρούμε να σας υποδεχτούμε στο γραφείο μας, Λεωφ. Πετρούπολεως 20, Ίλιον.</p></div><button class="btn" id="ownBtn" type="button">Καταχώρηση του ακινήτου σου</button></div>
+    <div class="reqbox"><div><h3>Η εταιρεία μας</h3><p style="color:var(--ink);max-width:70ch">Αναλαμβάνουμε την πώληση, την ενοικίαση και την αντιπαροχή του ακινήτου σας με τους καλύτερους όρους της αγοράς. Καλέστε μας στο <a href="tel:+302105782282"><b>210 578 2282</b></a>. Θα χαρούμε να σας υποδεχτούμε στο γραφείο μας, Λεωφ. Πετρούπολεως 20, Ίλιον.</p></div><button class="btn" id="ownBtn" type="button">Ανάθεση του ακινήτου σου</button></div>
     <div class="reqbox"><div><h3>Δεν βρίσκεις αυτό που ψάχνεις;</h3><p>Πες μας τι ακίνητο θέλεις και θα επικοινωνήσουμε μαζί σου μόλις βρούμε κάτι που ταιριάζει.</p></div><button class="btn" id="reqBtn" type="button">Ζήτηση ακινήτου</button></div>
   </div>
 </section>
@@ -453,10 +456,12 @@ footer b{color:#fff}
   <div class="atabs" role="tablist">
     <button role="tab" id="ctB" aria-selected="true">Αγοραστές / Ενοικιαστές <span class="badge" id="cnB">0</span></button>
     <button role="tab" id="ctS" aria-selected="false">Πωλητές <span class="badge" id="cnS">0</span></button>
+    <button role="tab" id="ctI" aria-selected="false">Εισερχόμενα <span class="badge hidden" id="cnI">0</span></button>
   </div>
+  <div id="crmInbox" class="crm-list hidden"></div>
   <div class="crm-stats" id="crmStats"></div>
   <div class="pchips" id="crmChips"></div>
-  <div class="crm-top">
+  <div class="crm-top" id="crmTop">
     <div class="grow"><input id="crmQ" type="search" placeholder="Αναζήτηση (όνομα, τηλέφωνο, περιοχή, σημειώσεις)"></div>
     <div id="crmKindW" style="flex:0 0 220px"><select id="crmKind"><option value="">Αγορά και ενοικίαση</option><option>Αγορά</option><option>Ενοικίαση</option></select></div>
     <div id="crmMatchW" style="flex:1 1 260px"><select id="crmMatch"><option value="">Ταίριασμα με αγγελία: όλοι οι πελάτες</option></select></div>
@@ -777,6 +782,8 @@ auth.onAuthStateChanged(u=>{
   $('#mAdmin').classList.toggle('hidden',!isOffice);
   $('#navAdmin').classList.toggle('hidden',!isOffice);
   $('#navCrm').classList.toggle('hidden',!isCrm);
+  $('#newBtn').classList.toggle('hidden',!isOffice);
+  $('#mNew2').classList.toggle('hidden',!isOffice);
   $('#mCrm').classList.toggle('hidden',!isCrm);
   $('#needLogin').classList.toggle('hidden',!!u);
   [unsubMine,unsubAll,unsubInq].forEach(f=>f&&f()); unsubMine=unsubAll=unsubInq=null; mine=[];allL=[];inqs=[];
@@ -1084,6 +1091,7 @@ $('#loginBtn').onclick=signIn; $('#needLoginBtn').onclick=signIn;
 function closePop(){$('#pop').classList.add('hidden');$('#userBtn').setAttribute('aria-expanded','false')}
 $('#userBtn').onclick=e=>{e.stopPropagation();const o=$('#pop').classList.toggle('hidden');$('#userBtn').setAttribute('aria-expanded',!o)};
 document.addEventListener('click',e=>{if(!e.target.closest('.usermenu')) closePop()});
+$('#mNew2').onclick=()=>{closePop();startNew()};
 $('#mMine').onclick=()=>{closePop();show('mine')};
 $('#mAdmin').onclick=()=>{closePop();show('admin')};
 $('#mCrm').onclick=()=>{closePop();show('crm')};
@@ -1118,14 +1126,54 @@ function openRequest(){
     const msg=['Ζήτηση: '+$('#rMode').value+' · '+$('#rCat').value,'Περιοχή: '+($('#rArea').value.trim()||'—'),'Εμβαδόν: '+($('#rSqm').value.trim()||'—'),'Προϋπολογισμός: '+($('#rBud').value.trim()||'—'),$('#rDesc').value.trim()].join('\n');
     const b=$('#rBtn'); b.disabled=true; b.textContent='Αποστολή…';
     try{
-      await db.collection('inquiries').add({listingId:'',listingCode:'ΖΗΤΗΣΗ',listingTitle:'Ζήτηση ακινήτου',name,phone,email:mail,message:msg,handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      await db.collection('inquiries').add({listingId:'',listingCode:'ΖΗΤΗΣΗ',listingTitle:'Ζήτηση ακινήτου',name,phone,email:mail,message:msg,kind:'request',data:{mode:$('#rMode').value,cat:$('#rCat').value,area:$('#rArea').value.trim(),sqm:$('#rSqm').value.trim(),budget:$('#rBud').value.trim()},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       $('#rform').innerHTML='<h2>Ευχαριστούμε!</h2><p class="ok">Λάβαμε τη ζήτησή σου και θα επικοινωνήσουμε μαζί σου μόλις βρούμε κάτι που ταιριάζει.</p><button class="btn" type="button" id="rOk">Κλείσιμο</button>';
       $('#rOk').onclick=closeDetail;
     }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ζήτησης'}
   };
 }
+
+/* ---------------- ανάθεση ακινήτου ---------------- */
+function openAssign(){
+  history.replaceState(null,'',location.pathname+location.search);
+  $('#sheet').innerHTML='<button class="close" id="closeD" aria-label="Κλείσιμο">×</button><form class="rform" id="aform" novalidate><h2>Ανάθεση ακινήτου</h2><p class="hint" style="margin-bottom:14px">Θέλεις να πουλήσεις ή να νοικιάσεις το ακίνητό σου; Συμπλήρωσε τα βασικά στοιχεία και θα επικοινωνήσουμε μαζί σου για να το αναλάβουμε.</p><div class="form-grid">'+
+  '<label class="fld"><span>Θέλω να</span><select id="aMode"><option>Πουλήσω</option><option>Νοικιάσω</option></select></label>'+
+  '<label class="fld"><span>Κατηγορία</span><select id="aCat">'+Object.keys(CATS).map(c=>'<option>'+c+'</option>').join('')+'</select></label>'+
+  '<label class="fld"><span>Τύπος ακινήτου</span><select id="aType"></select></label>'+
+  '<label class="fld"><span>Περιοχή</span><input id="aArea" maxlength="80" placeholder="π.χ. Ίλιον"></label>'+
+  '<label class="fld"><span>Διεύθυνση (προαιρετικά)</span><input id="aAddr" maxlength="80" placeholder="π.χ. Πετρούπολεως 20"></label>'+
+  '<label class="fld"><span>Εμβαδόν (τ.μ.)</span><input id="aSqm" inputmode="numeric" maxlength="10"></label>'+
+  '<label class="fld"><span>Τιμή που ζητάς (€)</span><input id="aPrice" inputmode="numeric" maxlength="12" placeholder="προαιρετικά"></label>'+
+  '<label class="fld full"><span>Περιγραφή (προαιρετικά)</span><textarea id="aDesc" maxlength="500" placeholder="π.χ. όροφος, υπνοδωμάτια, ανακαίνιση, στάθμευση"></textarea></label>'+
+  '<label class="fld"><span>Ονοματεπώνυμο</span><input id="aName" autocomplete="name" maxlength="80"></label>'+
+  '<label class="fld"><span>Τηλέφωνο</span><input id="aPhone" type="tel" autocomplete="tel" maxlength="30"></label>'+
+  '<label class="fld full"><span>Email (προαιρετικά)</span><input id="aMail" type="email" autocomplete="email" maxlength="80"></label>'+
+  '<input class="honey" id="aHp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+  '<div class="full"><p class="err" id="aErr"></p><button class="btn" id="aBtn" type="submit">Αποστολή ανάθεσης</button></div></div></form>';
+  const fillT=()=>{$('#aType').innerHTML=(CATS[$('#aCat').value]||[]).map(t=>'<option>'+t+'</option>').join('')};
+  $('#aCat').onchange=fillT;fillT();
+  $('#modal').classList.add('open'); document.body.style.overflow='hidden'; $('#modal').scrollTop=0;
+  $('#closeD').onclick=closeDetail;
+  $('#aform').onsubmit=async e=>{
+    e.preventDefault(); const err=$('#aErr'); err.textContent=''; if($('#aHp').value) return;
+    const g=i=>$('#'+i).value.trim(), name=g('aName'), phone=g('aPhone'), mail=g('aMail');
+    if(!name){err.textContent='Γράψε το όνομά σου, για να ξέρουμε ποιον να καλέσουμε.';return}
+    if(!phone){err.textContent='Γράψε ένα τηλέφωνο επικοινωνίας.';return}
+    if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='Το email δεν φαίνεται σωστό. Έλεγξε ότι έχει τη μορφή onoma@email.gr.';return}
+    if(!g('aArea')){err.textContent='Γράψε την περιοχή του ακινήτου.';return}
+    const msg=['Ανάθεση: '+g('aMode')+' · '+g('aCat')+' · '+g('aType'),'Περιοχή: '+g('aArea'),'Διεύθυνση: '+(g('aAddr')||'—'),'Εμβαδόν: '+(g('aSqm')||'—'),'Τιμή: '+(g('aPrice')||'—'),g('aDesc')].join('\n');
+    const b=$('#aBtn'); b.disabled=true; b.textContent='Αποστολή…';
+    try{
+      await db.collection('inquiries').add({listingId:'',listingCode:'ΑΝΑΘΕΣΗ',listingTitle:'Ανάθεση ακινήτου',name,phone,email:mail,message:msg,kind:'assign',data:{mode:g('aMode'),cat:g('aCat'),type:g('aType'),area:g('aArea'),addr:g('aAddr'),sqm:g('aSqm'),price:g('aPrice')},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      $('#aform').innerHTML='<h2>Ευχαριστούμε!</h2><p class="ok">Λάβαμε την ανάθεσή σου και θα επικοινωνήσουμε μαζί σου σύντομα.</p><button class="btn" type="button" id="aOk">Κλείσιμο</button>';
+      $('#aOk').onclick=closeDetail;
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ανάθεσης'}
+  };
+}
 $('#reqBtn').onclick=openRequest;
-$('#ownBtn').onclick=startNew;
+$('#ownBtn').onclick=openAssign;
+$('#navReq').onclick=openRequest;
+$('#navAssign').onclick=openAssign;
 
 
 /* ================= CRM / Πελατολόγιο ================= */
@@ -1137,13 +1185,14 @@ var NEED=['Αδιάφορο','Απαραίτητο'];
 const PAY=['Μετρητά','Στεγαστικό με προέγκριση','Στεγαστικό χωρίς προέγκριση','Μετά την πώληση άλλου ακινήτου','Δεν ξέρουμε'];
 const BSTATE=['Ενεργός','Σε αναμονή','Αγόρασε / ενοικίασε (κλείσιμο)','Χάθηκε'];
 const SSTAGE=['Νέα επαφή','Να τον καλέσουμε','Έχει κλειστεί ραντεβού','Έγινε αξιολόγηση','Ανάθεση σε εμάς','Έχει άλλο μεσίτη','Δεν πουλάει πλέον'];
-var crmB=[],crmS=[],crmTab='B',crmP='',crmUnsub=[],crmEdit=null;
+var crmI=[],crmFromInq=null,crmB=[],crmS=[],crmTab='B',crmP='',crmUnsub=[],crmEdit=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDay=s=>s?s.split('-').reverse().join('/'):'';
 function crmSub(){
-  crmUnsub.forEach(f=>f&&f());crmUnsub=[];crmB=[];crmS=[];
+  crmUnsub.forEach(f=>f&&f());crmUnsub=[];crmB=[];crmS=[];crmI=[];
   if(!isCrm) return;
   crmUnsub.push(db.collection('crm_buyers').onSnapshot(s=>{crmB=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='crm')renderCrm()},e=>{console.error(e);if(view==='crm')toast('Δεν φορτώθηκε το πελατολόγιο. Έλεγξε τους κανόνες Firestore.',6000)}));
+  crmUnsub.push(db.collection('inquiries').orderBy('createdAt','desc').onSnapshot(s=>{crmI=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==='request'||x.kind==='assign');if(view==='crm')renderCrm()},e=>console.error(e)));
   crmUnsub.push(db.collection('crm_sellers').onSnapshot(s=>{crmS=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='crm')renderCrm()},e=>console.error(e)));
 }
 function phoneDigits(p){let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='30'+d;return d}
@@ -1168,8 +1217,24 @@ function crmFiltered(){
   });
   return a;
 }
+function numOf(s){const m=String(s||'').replace(/\./g,'').match(/\d+/g);return m?Number(m[m.length-1]):''}
+function renderInbox(){
+  const open=crmI.filter(i=>!i.handled);
+  $('#cnI').textContent=open.length;$('#cnI').classList.toggle('hidden',!open.length);
+  const el=$('#crmInbox');
+  el.innerHTML=crmI.length?crmI.map(i=>{const d=i.data||{};const A=i.kind==='assign';
+    return '<article class="ccard'+(i.handled?'':' g')+'" style="--c:'+(i.handled?'#8A8F94':'#3F7FB8')+'" data-iid="'+i.id+'"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>'+esc(i.name||'')+'</h3><span class="due">'+(A?'Ανάθεση':'Ζήτηση')+'</span>'+(i.handled?'<span class="due">Καταχωρήθηκε</span>':'<span class="due today">Νέο</span>')+'</div>'+
+    '<div class="meta"><span>'+fmtD(i.createdAt)+'</span>'+(i.phone?'<span><a href="tel:'+esc(i.phone)+'">'+esc(i.phone)+'</a></span>':'')+(i.email?'<span>'+esc(i.email)+'</span>':'')+'</div>'+
+    '<div class="note2">'+esc(i.message||'')+'</div><div class="acts"><button class="btn small" data-addcrm="1" type="button">Προσθήκη στο Πελατολόγιο</button><button class="btn small line" data-done="1" type="button">'+(i.handled?'Σήμανση ως νέο':'Διεκπεραιώθηκε')+'</button><button class="btn small line danger" data-delinq="1" type="button">Διαγραφή</button></div></article>'}).join(''):'<p class="sub" style="margin:20px 0">Δεν υπάρχουν εισερχόμενα αιτήματα ακόμα.</p>';
+}
 function renderCrm(){
   if(!isCrm){return}
+  const I=crmTab==='I';
+  ['#crmStats','#crmChips','#crmTop','#crmList'].forEach(s=>$(s).classList.toggle('hidden',I));
+  $('#crmInbox').classList.toggle('hidden',!I);
+  $('#ctI').setAttribute('aria-selected',I);
+  renderInbox();
+  if(I){$('#ctB').setAttribute('aria-selected',false);$('#ctS').setAttribute('aria-selected',false);$('#cnB').textContent=crmB.length;$('#cnS').textContent=crmS.length;return}
   crmFillMatch();$('#crmMatchW').classList.toggle('hidden',crmTab!=='B');
   $('#cnB').textContent=crmB.length;$('#cnS').textContent=crmS.length;
   $('#ctB').setAttribute('aria-selected',crmTab==='B');$('#ctS').setAttribute('aria-selected',crmTab==='S');
@@ -1248,8 +1313,8 @@ function crmField(id,label,type,val,opts,full){
   else i='<input id="'+id+'" type="'+type+'" value="'+esc(val==null?'':val)+'"'+(type==='number'?' inputmode="numeric" min="0"':'')+'>';
   return '<label class="fld'+(full?' full':'')+'"><span>'+label+'</span>'+i+'</label>';
 }
-function crmOpen(c){
-  const B=crmTab==='B';crmEdit=c||null;const v=c||{};
+function crmOpen(c,pre){
+  const B=crmTab==='B';crmEdit=c||null;const v=c||pre||{};
   $('#cmTitle').textContent=(c?'Επεξεργασία: ':'Νέος ')+(B?'αγοραστής / ενοικιαστής':'πωλητής');
   const prioSel='<label class="fld"><span>Προτεραιότητα</span><select id="f_prio">'+PRIOS.map(p=>'<option value="'+p.k+'"'+((v.prio||'yellow')===p.k?' selected':'')+'>'+p.l+'</option>').join('')+'</select></label>';
   $('#cmForm').innerHTML=B?[
@@ -1274,7 +1339,7 @@ function crmOpen(c){
   $('#crmModal').classList.remove('hidden');document.body.style.overflow='hidden';
   setTimeout(()=>{const f=$('#f_name');f&&!c&&f.focus()},50);
 }
-function crmClose(){$('#crmModal').classList.add('hidden');document.body.style.overflow='';crmEdit=null}
+function crmClose(){$('#crmModal').classList.add('hidden');document.body.style.overflow='';crmEdit=null;crmFromInq=null}
 function crmCol(){return crmTab==='B'?'crm_buyers':'crm_sellers'}
 async function crmSave(){
   const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
@@ -1287,6 +1352,7 @@ async function crmSave(){
   try{
     if(crmEdit) await db.collection(crmCol()).doc(crmEdit.id).update(d);
     else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();d.createdBy=user.email;await db.collection(crmCol()).add(d)}
+    if(crmFromInq){try{await db.collection('inquiries').doc(crmFromInq).update({handled:true})}catch(x){console.error(x)}}
     crmClose();toast('Αποθηκεύτηκε.');
   }catch(e){console.error(e);$('#cmErr').textContent='Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ότι έχεις δικαίωμα πρόσβασης.'}
   finally{b.disabled=false}
@@ -1301,6 +1367,7 @@ function crmCsv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(B?'agorastes':'polites')+'-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 $('#ctB').onclick=()=>{crmTab='B';crmP='';renderCrm()};
+$('#ctI').onclick=()=>{crmTab='I';renderCrm()};
 $('#ctS').onclick=()=>{crmTab='S';crmP='';renderCrm()};
 $('#crmQ').oninput=renderCrm;$('#crmKind').onchange=renderCrm;$('#crmSort').onchange=renderCrm;
 $('#crmChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;crmP=b.dataset.p;renderCrm()};
@@ -1316,6 +1383,16 @@ $('#crmList').onclick=async e=>{
   if(s){try{await db.collection(crmCol()).doc(c.id).update({prio:s.dataset.set,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.email})}catch(x){console.error(x);toast('Δεν άλλαξε η προτεραιότητα.')}return}
   if(e.target.closest('[data-contact]')){try{await db.collection(crmCol()).doc(c.id).update({lastDate:today(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.email});toast('Καταγράφηκε επικοινωνία σήμερα. Βάλε και νέα ημερομηνία επόμενης επαφής από την Επεξεργασία.',5000)}catch(x){console.error(x)}return}
   if(e.target.closest('[data-edit]')) crmOpen(c);
+};
+$('#crmInbox').onclick=async e=>{
+  const card=e.target.closest('.ccard');if(!card)return;const i=crmI.find(x=>x.id===card.dataset.iid);if(!i)return;
+  if(e.target.closest('[data-done]')){try{await db.collection('inquiries').doc(i.id).update({handled:!i.handled})}catch(x){toast('Δεν άλλαξε.')}return}
+  if(e.target.closest('[data-delinq]')){if(confirm('Να διαγραφεί αυτό το αίτημα;'))try{await db.collection('inquiries').doc(i.id).delete()}catch(x){toast('Δεν διαγράφηκε.')}return}
+  if(e.target.closest('[data-addcrm]')){
+    const d=i.data||{};
+    if(i.kind==='assign'){crmTab='S';renderCrm();crmFromInq=i.id;crmOpen(null,{name:i.name,phone:i.phone,email:i.email,ptype:d.type,area:d.area,address:d.addr,sqm:numOf(d.sqm),askPrice:numOf(d.price),stage:'Νέα επαφή',prio:'yellow',notes:(d.mode?'Θέλει να '+d.mode.toLowerCase()+'. ':'')+i.message.split('\n').slice(5).join(' ')})}
+    else{crmTab='B';renderCrm();crmFromInq=i.id;crmOpen(null,{name:i.name,phone:i.phone,email:i.email,kind:d.mode,areas:d.area,budget:numOf(d.budget),minSqm:numOf(d.sqm),prio:'yellow',reason:i.message})}
+  }
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#crmModal').classList.contains('hidden'))crmClose()});
 
