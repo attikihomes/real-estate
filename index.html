@@ -396,7 +396,7 @@ footer b{color:#fff}
           <select id="nMode"><option value="sale">Πώληση</option><option value="rent">Ενοικίαση</option></select></label>
         <label class="fld"><span>Κατηγορία ακινήτου</span><select id="nCat"></select></label>
         <label class="fld"><span>Υποκατηγορία</span><select id="nSub"></select></label>
-        <label class="fld"><span id="nPriceLbl">Τιμή (€)</span><input id="nPrice" type="number" min="0" inputmode="numeric" placeholder="π.χ. 150000"></label>
+        <label class="fld"><span id="nPriceLbl">Τιμή (€)</span><input id="nPrice" type="text" data-money="1" inputmode="numeric" autocomplete="off" placeholder="π.χ. 150.000"></label>
         <label class="fld full"><span>Τίτλος αγγελίας</span><input id="nTitle" maxlength="90" placeholder="π.χ. Φωτεινό διαμέρισμα με θέα"></label>
         <label class="fld"><span>Πόλη / Περιοχή</span><input id="nArea" maxlength="60" placeholder="π.χ. Γλυφάδα"></label>
         <label class="fld"><span>Οδός (προαιρετικά)</span><input id="nStreet" maxlength="80" placeholder="π.χ. Λεωφ. Βουλιαγμένης"></label>
@@ -885,7 +885,7 @@ function startEdit(id){
   $('#formTitle').textContent='Επεξεργασία αγγελίας';
   $('#saveBtn').textContent=isOffice?'Αποθήκευση':'Αποθήκευση και νέος έλεγχος';
   $('#nMode').value=l.mode; $('#nCat').value=l.category; fillSubs(); $('#nSub').value=l.subcategory||'';
-  $('#nPrice').value=l.price; $('#nTitle').value=l.title; $('#nArea').value=l.area||''; $('#nStreet').value=l.street||'';
+  $('#nPrice').value=fmtMoney(l.price); $('#nTitle').value=l.title; $('#nArea').value=l.area||''; $('#nStreet').value=l.street||'';
   $('#nSqm').value=l.sqm||''; $('#nBeds').value=l.beds??''; $('#nBaths').value=l.baths??''; $('#nFloor').value=l.floor||''; $('#nYear').value=l.year||'';
   $('#nHeat').value=l.heating||''; $('#nDesc').value=l.description||'';
   $('#xNew').checked=!!l.newBuild; $('#xStudent').checked=!!l.student; $('#xParking').checked=!!l.parking; $('#xElev').checked=!!l.elevator; $('#xBalc').checked=!!l.balcony; $('#xFurn').checked=!!l.furnished;
@@ -937,7 +937,7 @@ function compress(file){
 }
 $('#nMode').onchange=()=>{$('#nPriceLbl').textContent=$('#nMode').value==='rent'?'Μηνιαίο μίσθωμα (€)':'Τιμή (€)'};
 $('#nCat').onchange=fillSubs;
-function num(id){const v=$(id).value;return v===''?null:Number(v)}
+function num(id){const el=$(id),v=el.value;if(v==='')return null;return el.dataset.money?pn(v):Number(v)}
 $('#lform').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=$('#saveMsg'); msg.textContent='';
@@ -1092,6 +1092,21 @@ $('#recodeBtn').onclick=async()=>{
     toast('Άλλαξαν οι κωδικοί '+old.length+' αγγελιών.',5000);
   }catch(e){console.error(e);toast('Δεν ολοκληρώθηκε η αλλαγή κωδικών.',5000)}
 };
+
+/* ---- μορφοποίηση ποσών με τελεία χιλιάδων ---- */
+function fmtMoney(v){const d=String(v==null?'':v).replace(/\D/g,'');return d.replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function fmtMoneyTxt(v){return String(v==null?'':v).replace(/\d[\d.]*/g,m=>{const d=m.replace(/\./g,'');return d.length>3?d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):m})}
+function pn(v){return Number(String(v==null?'':v).replace(/\./g,''))||0}
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el||!el.dataset||(!el.dataset.money&&!el.dataset.moneytxt))return;
+  const pos=el.selectionStart,old=el.value;
+  const digitsBefore=old.slice(0,pos).replace(/\D/g,'').length;
+  const nv=el.dataset.money?fmtMoney(old):fmtMoneyTxt(old);
+  if(nv===old)return;
+  el.value=nv;
+  let c=0,i=0;for(;i<nv.length&&c<digitsBefore;i++){if(/\d/.test(nv[i]))c++}
+  try{el.setSelectionRange(i,i)}catch(x){}
+},true);
 function newCode(){
   const used=new Set([].concat(typeof pub!=='undefined'?pub:[],typeof allL!=='undefined'?allL:[],typeof mine!=='undefined'?mine:[]).map(l=>String(l.code||'')));
   let c;do{c=String(100000+Math.floor(Math.random()*900000))}while(used.has('AB-'+c));
@@ -1123,7 +1138,7 @@ function openRequest(){
   '<label class="fld"><span>Κατηγορία</span><select id="rCat">'+Object.keys(CATS).map(c=>'<option>'+c+'</option>').join('')+'</select></label>'+
   '<label class="fld"><span>Περιοχή</span><input id="rArea" maxlength="80" placeholder="π.χ. Ίλιον, Πετρούπολη"></label>'+
   '<label class="fld"><span>Εμβαδόν (τ.μ.)</span><input id="rSqm" maxlength="30" placeholder="π.χ. 60-80"></label>'+
-  '<label class="fld"><span>Προϋπολογισμός (€)</span><input id="rBud" maxlength="30" placeholder="π.χ. έως 150.000"></label>'+
+  '<label class="fld"><span>Προϋπολογισμός (€)</span><input id="rBud" data-moneytxt="1" maxlength="30" placeholder="π.χ. έως 150.000"></label>'+
   '<label class="fld full"><span>Περιγραφή</span><textarea id="rDesc" maxlength="800" placeholder="π.χ. 2 υπνοδωμάτια, ανελκυστήρας, κοντά στο μετρό"></textarea></label>'+
   '<label class="fld"><span>Ονοματεπώνυμο</span><input id="rName" autocomplete="name" maxlength="80"></label>'+
   '<label class="fld"><span>Τηλέφωνο</span><input id="rPhone" type="tel" autocomplete="tel" maxlength="30"></label>'+
@@ -1155,7 +1170,7 @@ function loanHtml(p,price){
   const hasP=price>0;
   return '<div class="loan" id="'+p+'Box"><h3>Υπολογισμός δόσης στεγαστικού</h3><p class="sub2">Ενδεικτικός υπολογισμός της μηνιαίας δόσης.</p><div class="lg">'+
    (hasP?'<label>Προκαταβολή (%)<input type="number" id="'+p+'Down" value="20" min="0" max="90" step="5" inputmode="decimal"></label>':'')+
-   '<label>Ποσό δανείου (€)<input type="number" id="'+p+'Amt" value="'+(hasP?Math.round(price*0.8):'100000')+'" min="0" step="1000" inputmode="numeric"></label>'+
+   '<label>Ποσό δανείου (€)<input type="text" data-money="1" id="'+p+'Amt" value="'+fmtMoney(hasP?Math.round(price*0.8):100000)+'" inputmode="numeric" autocomplete="off"></label>'+
    '<label>Επιτόκιο (%)<input type="number" id="'+p+'Rate" value="4" min="0" max="15" step="0.1" inputmode="decimal"></label>'+
    '<label>Διάρκεια: <b id="'+p+'YrsV">25</b> έτη<input type="range" id="'+p+'Yrs" min="1" max="40" value="25"></label></div>'+
    '<div class="out"><div><div class="lbl">Μηνιαία δόση</div><div class="big" id="'+p+'Pmt">—</div></div><div><div class="lbl">Σύνολο τόκων</div><div class="small2" id="'+p+'Int">—</div></div><div><div class="lbl">Συνολική αποπληρωμή</div><div class="small2" id="'+p+'Tot">—</div></div></div>'+
@@ -1166,7 +1181,7 @@ function loanInit(p,price,code){
   const g=i=>$('#'+p+i); if(!g('Amt')) return;
   const calc=()=>{
     if(g('Down')&&price>0){const d=Math.min(90,Math.max(0,+g('Down').value||0));}
-    const P=Math.max(0,+g('Amt').value||0), rate=Math.max(0,+g('Rate').value||0), yrs=+g('Yrs').value||1;
+    const P=Math.max(0,pn(g('Amt').value)), rate=Math.max(0,+g('Rate').value||0), yrs=+g('Yrs').value||1;
     g('YrsV').textContent=yrs;
     const n=yrs*12, r=rate/1200;
     const pmt=P===0?0:(r?P*r/(1-Math.pow(1+r,-n)):P/n);
@@ -1175,9 +1190,9 @@ function loanInit(p,price,code){
     g('Tot').textContent=P?eur(Math.round(tot)):'—';
     g('Int').textContent=P?eur(Math.round(tot-P)):'—';
   };
-  if(g('Down')&&price>0) g('Down').oninput=()=>{const d=Math.min(90,Math.max(0,+g('Down').value||0));g('Amt').value=Math.round(price*(1-d/100));calc()};
+  if(g('Down')&&price>0) g('Down').oninput=()=>{const d=Math.min(90,Math.max(0,+g('Down').value||0));g('Amt').value=fmtMoney(Math.round(price*(1-d/100)));calc()};
   ['Amt','Rate','Yrs'].forEach(i=>g(i).oninput=calc);
-  g('Ask').onclick=()=>openLoanReq({amt:+g('Amt').value||0,rate:+g('Rate').value||0,yrs:+g('Yrs').value||0,price,code});
+  g('Ask').onclick=()=>openLoanReq({amt:pn(g('Amt').value),rate:+g('Rate').value||0,yrs:+g('Yrs').value||0,price,code});
   calc();
 }
 function openLoanReq(o){
@@ -1217,7 +1232,7 @@ function openAssign(){
   '<label class="fld"><span>Περιοχή</span><input id="aArea" maxlength="80" placeholder="π.χ. Ίλιον"></label>'+
   '<label class="fld"><span>Διεύθυνση (προαιρετικά)</span><input id="aAddr" maxlength="80" placeholder="π.χ. Πετρούπολεως 20"></label>'+
   '<label class="fld"><span>Εμβαδόν (τ.μ.)</span><input id="aSqm" inputmode="numeric" maxlength="10"></label>'+
-  '<label class="fld"><span>Τιμή που ζητάς (€)</span><input id="aPrice" inputmode="numeric" maxlength="12" placeholder="προαιρετικά"></label>'+
+  '<label class="fld"><span>Τιμή που ζητάς (€)</span><input id="aPrice" data-money="1" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="π.χ. 120.000 (προαιρετικά)"></label>'+
   '<label class="fld full"><span>Περιγραφή (προαιρετικά)</span><textarea id="aDesc" maxlength="500" placeholder="π.χ. όροφος, υπνοδωμάτια, ανακαίνιση, στάθμευση"></textarea></label>'+
   '<label class="fld"><span>Ονοματεπώνυμο</span><input id="aName" autocomplete="name" maxlength="80"></label>'+
   '<label class="fld"><span>Τηλέφωνο</span><input id="aPhone" type="tel" autocomplete="tel" maxlength="30"></label>'+
@@ -1384,6 +1399,7 @@ function crmCard(c){
 function crmField(id,label,type,val,opts,full){
   let i;
   if(type==='select') i='<select id="'+id+'">'+opts.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  else if(type==='money') i='<input id="'+id+'" type="text" data-money="1" inputmode="numeric" autocomplete="off" value="'+esc(fmtMoney(val))+'">';
   else if(type==='textarea') i='<textarea id="'+id+'">'+esc(val||'')+'</textarea>';
   else i='<input id="'+id+'" type="'+type+'" value="'+esc(val==null?'':val)+'"'+(type==='number'?' inputmode="numeric" min="0"':'')+'>';
   return '<label class="fld'+(full?' full':'')+'"><span>'+label+'</span>'+i+'</label>';
@@ -1396,7 +1412,7 @@ function crmOpen(c,pre){
     crmField('f_name','Ονοματεπώνυμο *','text',v.name),crmField('f_phone','Τηλέφωνο','tel',v.phone),crmField('f_email','Email','email',v.email),
     crmField('f_kind','Ψάχνει για','select',v.kind||'Αγορά',['Αγορά','Ενοικίαση']),
     crmField('f_ptype','Τύπος ακινήτου','select',v.ptype||PTYPES[0],PTYPES),crmField('f_areas','Περιοχές που θέλει','text',v.areas),
-    crmField('f_budget','Budget (€)','number',v.budget),crmField('f_minsqm','Ελάχιστα τ.μ.','number',v.minSqm),crmField('f_maxsqm','Μέγιστα τ.μ. (προαιρετικά)','number',v.maxSqm),crmField('f_fmin','Όροφος από (0 = ισόγειο)','number',v.floorMin),crmField('f_fmax','Όροφος έως','number',v.floorMax),crmField('f_park','Θέση στάθμευσης','select',v.parking||NEED[0],NEED),crmField('f_elev','Ασανσέρ','select',v.elevator||NEED[0],NEED),crmField('f_heat','Θέρμανση','select',v.heat||'Αδιάφορο',Object.keys(HEATS)),crmField('f_pay','Τρόπος πληρωμής','select',v.pay||PAY[4],PAY),
+    crmField('f_budget','Budget (€)','money',v.budget),crmField('f_minsqm','Ελάχιστα τ.μ.','number',v.minSqm),crmField('f_maxsqm','Μέγιστα τ.μ. (προαιρετικά)','number',v.maxSqm),crmField('f_fmin','Όροφος από (0 = ισόγειο)','number',v.floorMin),crmField('f_fmax','Όροφος έως','number',v.floorMax),crmField('f_park','Θέση στάθμευσης','select',v.parking||NEED[0],NEED),crmField('f_elev','Ασανσέρ','select',v.elevator||NEED[0],NEED),crmField('f_heat','Θέρμανση','select',v.heat||'Αδιάφορο',Object.keys(HEATS)),crmField('f_pay','Τρόπος πληρωμής','select',v.pay||PAY[4],PAY),
     prioSel,crmField('f_state','Κατάσταση','select',v.state||BSTATE[0],BSTATE),
     crmField('f_next','Επόμενη επαφή (ημερομηνία)','date',v.nextDate),crmField('f_last','Τελευταία επικοινωνία','date',v.lastDate),
     crmField('f_reason','Τι είπε / γιατί δεν έκλεισε (απαιτήσεις, παράγοντες)','textarea',v.reason,null,true),
@@ -1405,7 +1421,7 @@ function crmOpen(c,pre){
   ].join(''):[
     crmField('f_name','Ονοματεπώνυμο *','text',v.name),crmField('f_phone','Τηλέφωνο','tel',v.phone),crmField('f_email','Email','email',v.email),
     crmField('f_ptype','Τύπος ακινήτου','select',v.ptype||PTYPES[0],PTYPES),crmField('f_area','Περιοχή','text',v.area),crmField('f_address','Διεύθυνση (προαιρετικά)','text',v.address),
-    crmField('f_sqm','Τετραγωνικά','number',v.sqm),crmField('f_ask','Τιμή που ζητά (€)','number',v.askPrice),
+    crmField('f_sqm','Τετραγωνικά','number',v.sqm),crmField('f_ask','Τιμή που ζητά (€)','money',v.askPrice),
     prioSel,crmField('f_stage','Στάδιο','select',v.stage||SSTAGE[0],SSTAGE),
     crmField('f_next','Επόμενη επαφή (ημερομηνία)','date',v.nextDate),crmField('f_last','Τελευταία επικοινωνία','date',v.lastDate),
     crmField('f_notes','Σημειώσεις','textarea',v.notes,null,true)
@@ -1419,7 +1435,7 @@ function crmCol(){return crmTab==='B'?'crm_buyers':'crm_sellers'}
 async function crmSave(){
   const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
   const name=g('f_name');if(!name){$('#cmErr').textContent='Γράψε το όνομα του πελάτη.';return}
-  const B=crmTab==='B',n=x=>x===''?'':Number(x);
+  const B=crmTab==='B',n=x=>x===''?'':Number(String(x).replace(/\./g,''));
   const d=B?{name,phone:g('f_phone'),email:g('f_email'),kind:g('f_kind'),ptype:g('f_ptype'),areas:g('f_areas'),budget:n(g('f_budget')),minSqm:n(g('f_minsqm')),maxSqm:n(g('f_maxsqm')),floorMin:n(g('f_fmin')),floorMax:n(g('f_fmax')),parking:g('f_park'),elevator:g('f_elev'),heat:g('f_heat'),pay:g('f_pay'),prio:g('f_prio'),state:g('f_state'),nextDate:g('f_next'),lastDate:g('f_last'),reason:g('f_reason'),shown:g('f_shown'),notes:g('f_notes')}
    :{name,phone:g('f_phone'),email:g('f_email'),ptype:g('f_ptype'),area:g('f_area'),address:g('f_address'),sqm:n(g('f_sqm')),askPrice:n(g('f_ask')),prio:g('f_prio'),stage:g('f_stage'),nextDate:g('f_next'),lastDate:g('f_last'),notes:g('f_notes')};
   d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();d.updatedBy=user.email;
