@@ -608,7 +608,7 @@ footer b{color:#fff}
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:35</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:50</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -1368,7 +1368,7 @@ function loanInit(p,price,code){
 }
 function openLoanReq(o){
   history.replaceState(null,'',location.pathname+location.search);
-  $('#sheet').innerHTML='<button class="close" id="closeD" aria-label="Κλείσιμο">×</button><form class="rform" id="lform" novalidate><h2>Προσφορά στεγαστικού</h2><p class="hint" style="margin-bottom:14px">Θα επικοινωνήσει μαζί σου το γραφείο μας για να δούμε τις διαθέσιμες επιλογές.</p><div class="form-grid">'+
+  $('#sheet').innerHTML='<button class="close" id="closeD" aria-label="Κλείσιμο">×</button><form class="rform" id="loanForm" novalidate><h2>Προσφορά στεγαστικού</h2><p class="hint" style="margin-bottom:14px">Θα επικοινωνήσει μαζί σου το γραφείο μας για να δούμε τις διαθέσιμες επιλογές.</p><div class="form-grid">'+
   '<label class="fld"><span>Ονοματεπώνυμο</span><input id="lName" autocomplete="name" maxlength="80"></label>'+
   '<label class="fld"><span>Τηλέφωνο</span><input id="lPhone" type="tel" autocomplete="tel" maxlength="30"></label>'+
   '<label class="fld full"><span>Email (προαιρετικά)</span><input id="lMail" type="email" autocomplete="email" maxlength="80"></label>'+
@@ -1377,7 +1377,7 @@ function openLoanReq(o){
   '<div class="full"><p class="hint">Ποσό '+eur(o.amt)+' · '+o.yrs+' έτη · επιτόκιο '+o.rate+'%'+(o.code?' · αγγελία '+esc(o.code):'')+'</p><p class="err" id="lErr"></p><button class="btn" id="lBtn" type="submit">Αποστολή</button></div></div></form>';
   $('#modal').classList.add('open'); document.body.style.overflow='hidden'; $('#modal').scrollTop=0;
   $('#closeD').onclick=closeDetail;
-  $('#lform').onsubmit=async e=>{
+  $('#loanForm').onsubmit=async e=>{
     e.preventDefault(); const err=$('#lErr'); err.textContent=''; if($('#lHp').value) return;
     const name=$('#lName').value.trim(), phone=$('#lPhone').value.trim(), mail=$('#lMail').value.trim();
     if(!name){err.textContent='Γράψε το όνομά σου.';return}
@@ -1387,7 +1387,7 @@ function openLoanReq(o){
     const b=$('#lBtn'); b.disabled=true; b.textContent='Αποστολή…';
     try{
       const ref=await addInquiry({listingId:'',listingCode:'ΣΤΕΓΑΣΤΙΚΟ',listingTitle:'Προσφορά στεγαστικού',name,phone,email:mail,message:msg,kind:'loan',data:{amt:o.amt,yrs:o.yrs,rate:o.rate,code:o.code||''},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-      $('#lform').innerHTML=doneHtml('Επιβεβαίωση αιτήματος','Το αίτημά σου για στεγαστικό καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','lOk',ref);
+      $('#loanForm').innerHTML=doneHtml('Επιβεβαίωση αιτήματος','Το αίτημά σου για στεγαστικό καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','lOk',ref);
       $('#lOk').onclick=closeDetail;
     }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε ('+((ex&&ex.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
   };
