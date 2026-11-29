@@ -55,6 +55,10 @@ header.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:50;
 .btn.danger{background:#fff;border-color:#E7B9B5;color:var(--danger)}
 .btn.small{padding:6px 12px;min-height:36px;font-size:14px}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
+body.staff .lg-hide{display:none}
+@media(max-width:1380px){.lg-hide{display:none}}
+@media(max-width:1180px){#navFav,#navLoan{display:none}}
+@media(max-width:900px){#navCrm,#navAdmin{display:none}}
 .navlink{white-space:nowrap;background:none;border:0;color:#DAD9D3;padding:8px 10px;border-radius:8px;font-weight:600;min-height:44px}
 .navlink:hover,.navlink.on{background:rgba(255,255,255,.12);color:#fff}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--brass);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
@@ -291,6 +295,8 @@ footer b{color:#fff}
 #crmModal .box{background:#fff;border-radius:16px;max-width:760px;margin:0 auto;padding:20px}
 #crmModal h3{margin:0 0 12px;font-size:22px}
 #crmModal .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:480px){.top .wrap{gap:6px}.top .btn{padding:8px 10px;font-size:14px}#userBtn{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:420px){.top .btn{padding:8px 8px;font-size:13px}.top .wrap{gap:5px;padding-left:10px;padding-right:10px}.brand{gap:7px}.brand img{width:32px;height:32px}.brand b{font-size:10px;letter-spacing:.08em}.brand small{font-size:8px;letter-spacing:.14em}#userBtn{max-width:48px}}
 </style>
 </head>
 <body>
@@ -302,12 +308,12 @@ footer b{color:#fff}
       <span><b>ATTIKI • BROKERS</b><small>Real Estate</small></span>
     </button>
     <button class="navlink hide-m" id="navFav">Αγαπημένα</button>
-    <button class="navlink hide-m" id="navLoan" type="button">Στεγαστικό</button>
+    <button class="navlink hide-m" id="navLoan" type="button">Στεγαστικά Δάνεια</button>
     <button class="navlink hide-m hidden" id="navCrm">Πελατολόγιο</button>
     <button class="navlink hide-m hidden" id="navAdmin">Διαχείριση<span class="badge hidden" id="pendBadge">0</span></button>
-    <button class="btn ghost" id="navReq" type="button">Ζήτηση<span class="xs-hide"> ακινήτου</span></button>
-    <button class="btn brass" id="navAssign" type="button">Ανάθεση<span class="xs-hide"> ακινήτου</span></button>
-    <button class="btn line hide-m hidden" id="newBtn" type="button">Νέα<span class="xs-hide"> αγγελία</span></button>
+    <button class="btn ghost" id="navReq" type="button">Ζήτηση<span class="xs-hide lg-hide"> ακινήτου</span></button>
+    <button class="btn brass" id="navAssign" type="button">Ανάθεση<span class="xs-hide lg-hide"> ακινήτου</span></button>
+    
     <div class="usermenu">
       <button class="btn ghost" id="loginBtn">Σύνδεση</button>
       <button class="btn ghost hidden" id="userBtn" aria-haspopup="true" aria-expanded="false"></button>
@@ -798,7 +804,7 @@ auth.onAuthStateChanged(u=>{
   $('#mAdmin').classList.toggle('hidden',!isOffice);
   $('#navAdmin').classList.toggle('hidden',!isOffice);
   $('#navCrm').classList.toggle('hidden',!isCrm);
-  $('#newBtn').classList.toggle('hidden',!isOffice);
+  document.body.classList.toggle('staff',!!(isCrm||isOffice));
   $('#mNew2').classList.toggle('hidden',!isOffice);
   $('#mCrm').classList.toggle('hidden',!isCrm);
   $('#needLogin').classList.toggle('hidden',!!u);
@@ -1005,7 +1011,7 @@ function rowL(l,actions){
 }
 function renderMine(){
   const el=$('#mineList');
-  if(!mine.length){el.innerHTML='<div class="empty" style="box-shadow:none"><h3>Δεν έχεις αγγελίες ακόμα</h3><p>Καταχώρησε το πρώτο σου ακίνητο και θα εμφανιστεί εδώ.</p><button class="btn" id="mkNew">Καταχώρηση αγγελίας</button></div>';$('#mkNew').onclick=startNew;return}
+  if(!mine.length){el.innerHTML='<div class="empty" style="box-shadow:none"><h3>Δεν έχεις αγγελίες ακόμα</h3><p>'+(isOffice?'Δημιούργησε την πρώτη σου αγγελία και θα εμφανιστεί εδώ.':'Θέλεις να πουλήσεις ή να νοικιάσεις το ακίνητό σου; Κάνε ανάθεση στο γραφείο μας και θα το αναλάβουμε.')+'</p><button class="btn" id="mkNew">'+(isOffice?'Νέα αγγελία':'Ανάθεση ακινήτου')+'</button></div>';$('#mkNew').onclick=isOffice?startNew:openAssign;return}
   const ts=l=>l.createdAt&&l.createdAt.toMillis?l.createdAt.toMillis():Date.now();
   el.innerHTML=[...mine].sort((a,b)=>ts(b)-ts(a)).map(l=>rowL(l,
     (l.status==='approved'?'<button class="btn line small" data-open="'+l.id+'">Προβολή</button>':'')+
@@ -1115,7 +1121,7 @@ function newCode(){
 function showFavs(){F.onlyFav=true;show('search');renderResults()}
 $('#navFav').onclick=showFavs; $('#mFav').onclick=()=>{closePop();showFavs()};
 $('#homeBtn').onclick=()=>{F.onlyFav=false;show('search');renderResults()};
-$('#newBtn').onclick=startNew;
+
 $('#navAdmin').onclick=()=>show('admin');
 $('#navCrm').onclick=()=>show('crm');
 $('#loginBtn').onclick=signIn; $('#needLoginBtn').onclick=signIn;
