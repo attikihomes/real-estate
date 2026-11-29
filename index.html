@@ -340,6 +340,7 @@ footer b{color:#fff}
 .stk{display:inline-block;font-weight:800;color:#1E7A4F}.stk.received{color:#8A8F94}.stcode{display:inline-block;margin-left:4px}
 #lkBox{margin-top:14px;padding:12px;border:1px dashed #BFC5CA;border-radius:10px}#lkBox input{padding:8px;border:1px solid #BFC5CA;border-radius:8px;text-transform:uppercase}#lkOut{margin-top:8px;font-size:14px}
 .hrs{border-collapse:collapse;margin:4px 0;font-size:15px}.hrs td{padding:2px 10px 2px 0;white-space:nowrap}.hrs{font-size:14px}.hrs td:first-child{font-weight:600}
+.mnav{display:none}@media(max-width:760px){.mnav{display:flex;gap:6px;padding:6px 12px 8px;overflow-x:auto;background:#1b1e21;border-top:1px solid rgba(255,255,255,.08)}.mnav button{flex:0 0 auto;background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -372,6 +373,7 @@ footer b{color:#fff}
       </div>
     </div>
   </div>
+<nav class="mnav" aria-label="Μενού"><button type="button" data-go="navFav">Αγαπημένα</button><button type="button" data-go="navLoan">Στεγαστικά Δάνεια</button><button type="button" data-go="navContact">Επικοινωνία</button></nav>
 </header>
 
 <div id="reqTrack" class="hidden"></div>
@@ -554,7 +556,7 @@ footer b{color:#fff}
     <div class="crow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 18a1 1 0 100-2 1 1 0 000 2zM7 5v11h10V5z"/></svg><span><small style="opacity:.65">Κινητό</small><br><a href="tel:+306937238773">693 723 8773</a></span></div>
     <div class="crow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5a2 2 0 012-2h16a2 2 0 012 2v.5l-10 6-10-6zm0 3l10 6 10-6V19a2 2 0 01-2 2H4a2 2 0 01-2-2z"/></svg><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
     <div class="crow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg><span><small style="opacity:.65">Διεύθυνση</small><br>Πετρούπολεως 20, Ίλιον 13123</span></div>
-    <div class="crow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4 2.4-.8 1.3-4.7-2.8V7z"/></svg><div style="flex:1"><small style="opacity:.65">Ώρες καταστήματος</small><table class="hrs"><tr><td>Δευτέρα</td><td>9:00–15:30</td></tr><tr><td>Τρίτη</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Τετάρτη</td><td>9:00–15:30</td></tr><tr><td>Πέμπτη</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Παρασκευή</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Σάββατο</td><td>9:00–14:00</td></tr><tr><td>Κυριακή</td><td>Κλειστά</td></tr></table><small style="opacity:.7">Δευτέρα &amp; Τετάρτη απόγευμα κλειστά.</small></div></div>
+    <div class="crow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.2l4 2.4-.8 1.3-4.7-2.8V7z"/></svg><div style="flex:1"><small style="opacity:.65">Ώρες καταστήματος</small><table class="hrs"><tr><td>Δευτέρα</td><td>9:00–15:30</td></tr><tr><td>Τρίτη</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Τετάρτη</td><td>9:00–15:30</td></tr><tr><td>Πέμπτη</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Παρασκευή</td><td>9:00–15:00 &amp; 18:00–21:00</td></tr><tr><td>Σάββατο</td><td>9:00–15:00</td></tr><tr><td>Κυριακή</td><td>Κλειστά</td></tr></table><small style="opacity:.7">Δευτέρα &amp; Τετάρτη απόγευμα κλειστά.</small></div></div>
     <div class="social" id="socialRow"></div>
     <iframe title="Χάρτης γραφείου" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82%2020%20%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD&output=embed&hl=el"></iframe>
     <p style="margin:8px 0 0"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Άνοιγμα στους Χάρτες</a></p>
@@ -577,7 +579,7 @@ footer b{color:#fff}
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 21:05</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 21:25</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -1244,6 +1246,7 @@ function newCode(){
   return 'AB-'+c;
 }
 function showFavs(){F.onlyFav=true;show('search');renderResults()}
+document.querySelectorAll('.mnav [data-go]').forEach(b=>b.onclick=()=>$('#'+b.dataset.go).click());
 $('#navFav').onclick=showFavs; $('#mFav').onclick=()=>{closePop();showFavs()};
 $('#homeBtn').onclick=()=>{F.onlyFav=false;show('search');renderResults()};
 
