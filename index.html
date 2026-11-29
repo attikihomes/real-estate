@@ -55,7 +55,7 @@ header.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:50;
 .btn.danger{background:#fff;border-color:#E7B9B5;color:var(--danger)}
 .btn.small{padding:6px 12px;min-height:36px;font-size:14px}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
-.navlink{background:none;border:0;color:#DAD9D3;padding:8px 10px;border-radius:8px;font-weight:600;min-height:44px}
+.navlink{white-space:nowrap;background:none;border:0;color:#DAD9D3;padding:8px 10px;border-radius:8px;font-weight:600;min-height:44px}
 .navlink:hover,.navlink.on{background:rgba(255,255,255,.12);color:#fff}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--brass);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
 .usermenu{position:relative}
@@ -89,6 +89,18 @@ header.top{background:var(--forest);color:#fff;position:sticky;top:0;z-index:50;
 @keyframes firpop{to{opacity:1}}
 @keyframes neonpulse{0%,100%{opacity:1}45%{opacity:.78}50%{opacity:.92}55%{opacity:.72}}
 @media(prefers-reduced-motion:reduce){.fir path{animation:none;stroke-dashoffset:0}.fir .tstar{animation:none;opacity:1}.fir .fg{animation:none}}
+.loan{background:var(--forest);color:#fff;border-radius:14px;padding:20px;margin:18px 0}
+.loan h3{color:#fff;font-size:20px;margin:0 0 4px}.loan .sub2{color:#C9CDD2;font-size:14px;margin:0 0 14px}
+.loan .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.loan label{display:block;font-size:13px;font-weight:600;color:#D5D8DC}
+.loan input[type=number],.loan input[type=text]{width:100%;margin-top:5px;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;min-height:44px}
+.loan input[type=range]{width:100%;margin-top:8px;accent-color:#4FA3E8}
+.loan .out{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+.loan .big{font-size:34px;font-weight:800;line-height:1}
+.loan .lbl{font-size:13px;color:#C9CDD2;margin-bottom:4px}
+.loan .small2{font-size:19px;font-weight:700}
+.loan .note3{font-size:12px;color:#AEB3B9;margin:12px 0 0}
+.loan .btn{margin-top:12px}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .hero h1{font-size:clamp(28px,5vw,46px);max-width:16ch}
 .hero p{color:#D5D3CC;max-width:46ch;margin:10px 0 0}
@@ -290,6 +302,7 @@ footer b{color:#fff}
       <span><b>ATTIKI • BROKERS</b><small>Real Estate</small></span>
     </button>
     <button class="navlink hide-m" id="navFav">Αγαπημένα</button>
+    <button class="navlink hide-m" id="navLoan" type="button">Στεγαστικό</button>
     <button class="navlink hide-m hidden" id="navCrm">Πελατολόγιο</button>
     <button class="navlink hide-m hidden" id="navAdmin">Διαχείριση<span class="badge hidden" id="pendBadge">0</span></button>
     <button class="btn ghost" id="navReq" type="button">Ζήτηση<span class="xs-hide"> ακινήτου</span></button>
@@ -365,6 +378,7 @@ footer b{color:#fff}
     </div>
     <div class="cards" id="cards"></div>
     <div id="mapView" class="hidden"></div>
+    <div id="loanSec"></div>
     <div class="reqbox"><div><h3>Η εταιρεία μας</h3><p style="color:var(--ink);max-width:70ch">Αναλαμβάνουμε την πώληση, την ενοικίαση και την αντιπαροχή του ακινήτου σας με τους καλύτερους όρους της αγοράς. Καλέστε μας στο <a href="tel:+302105782282"><b>210 578 2282</b></a>. Θα χαρούμε να σας υποδεχτούμε στο γραφείο μας, Λεωφ. Πετρούπολεως 20, Ίλιον.</p></div><button class="btn" id="ownBtn" type="button">Ανάθεση του ακινήτου σου</button></div>
     <div class="reqbox"><div><h3>Δεν βρίσκεις αυτό που ψάχνεις;</h3><p>Πες μας τι ακίνητο θέλεις και θα επικοινωνήσουμε μαζί σου μόλις βρούμε κάτι που ταιριάζει.</p></div><button class="btn" id="reqBtn" type="button">Ζήτηση ακινήτου</button></div>
   </div>
@@ -704,6 +718,7 @@ function openDetail(id){
      fx+
      (feats.length?'<h3 style="margin-top:14px">Χαρακτηριστικά</h3><ul class="chk">'+feats.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+
      (l.description?'<h3 style="margin-top:14px">Περιγραφή</h3><p style="white-space:pre-wrap">'+esc(l.description)+'</p>':'')+
+     (l.mode!=='rent'&&l.price>0?loanHtml('ld',l.price):'')+
      (typeof l.lat==='number'?'<h3 style="margin-top:14px">Τοποθεσία</h3><div id="detailMap"></div>':'')+
    '</div><aside class="side"><h3>Με ενδιαφέρει</h3>'+
      '<form id="iform" novalidate>'+
@@ -721,6 +736,7 @@ function openDetail(id){
   if($('#gPrev')){$('#gPrev').onclick=()=>gGo(-1);$('#gNext').onclick=()=>gGo(1)}
   $$('#gStrip [data-gi]').forEach(b=>b.onclick=()=>{gIdx=+b.dataset.gi;paintGal()});
   $('#iform').onsubmit=e=>{e.preventDefault();sendInterest(l)};
+  if(l.mode!=='rent'&&l.price>0) loanInit('ld',l.price,l.code);
   if(typeof l.lat==='number'&&typeof L!=='undefined'){
     setTimeout(()=>{ if(detailMap){detailMap.remove();detailMap=null}
       detailMap=L.map('detailMap',{scrollWheelZoom:false}).setView([l.lat,l.lng],15);
@@ -1133,6 +1149,64 @@ function openRequest(){
   };
 }
 
+
+/* ---------------- υπολογισμός στεγαστικού ---------------- */
+function loanHtml(p,price){
+  const hasP=price>0;
+  return '<div class="loan" id="'+p+'Box"><h3>Υπολογισμός δόσης στεγαστικού</h3><p class="sub2">Ενδεικτικός υπολογισμός της μηνιαίας δόσης.</p><div class="lg">'+
+   (hasP?'<label>Προκαταβολή (%)<input type="number" id="'+p+'Down" value="20" min="0" max="90" step="5" inputmode="decimal"></label>':'')+
+   '<label>Ποσό δανείου (€)<input type="number" id="'+p+'Amt" value="'+(hasP?Math.round(price*0.8):'100000')+'" min="0" step="1000" inputmode="numeric"></label>'+
+   '<label>Επιτόκιο (%)<input type="number" id="'+p+'Rate" value="4" min="0" max="15" step="0.1" inputmode="decimal"></label>'+
+   '<label>Διάρκεια: <b id="'+p+'YrsV">25</b> έτη<input type="range" id="'+p+'Yrs" min="1" max="40" value="25"></label></div>'+
+   '<div class="out"><div><div class="lbl">Μηνιαία δόση</div><div class="big" id="'+p+'Pmt">—</div></div><div><div class="lbl">Σύνολο τόκων</div><div class="small2" id="'+p+'Int">—</div></div><div><div class="lbl">Συνολική αποπληρωμή</div><div class="small2" id="'+p+'Tot">—</div></div></div>'+
+   '<p class="note3">Ενδεικτικό ποσό με σταθερό επιτόκιο, χωρίς έξοδα και ασφάλιστρα. Δεν αποτελεί προσφορά τράπεζας.</p>'+
+   '<button class="btn brass" type="button" id="'+p+'Ask">Ζήτησε προσφορά στεγαστικού από το γραφείο</button></div>';
+}
+function loanInit(p,price,code){
+  const g=i=>$('#'+p+i); if(!g('Amt')) return;
+  const calc=()=>{
+    if(g('Down')&&price>0){const d=Math.min(90,Math.max(0,+g('Down').value||0));}
+    const P=Math.max(0,+g('Amt').value||0), rate=Math.max(0,+g('Rate').value||0), yrs=+g('Yrs').value||1;
+    g('YrsV').textContent=yrs;
+    const n=yrs*12, r=rate/1200;
+    const pmt=P===0?0:(r?P*r/(1-Math.pow(1+r,-n)):P/n);
+    const tot=pmt*n;
+    g('Pmt').textContent=P?eur(Math.round(pmt)):'—';
+    g('Tot').textContent=P?eur(Math.round(tot)):'—';
+    g('Int').textContent=P?eur(Math.round(tot-P)):'—';
+  };
+  if(g('Down')&&price>0) g('Down').oninput=()=>{const d=Math.min(90,Math.max(0,+g('Down').value||0));g('Amt').value=Math.round(price*(1-d/100));calc()};
+  ['Amt','Rate','Yrs'].forEach(i=>g(i).oninput=calc);
+  g('Ask').onclick=()=>openLoanReq({amt:+g('Amt').value||0,rate:+g('Rate').value||0,yrs:+g('Yrs').value||0,price,code});
+  calc();
+}
+function openLoanReq(o){
+  history.replaceState(null,'',location.pathname+location.search);
+  $('#sheet').innerHTML='<button class="close" id="closeD" aria-label="Κλείσιμο">×</button><form class="rform" id="lform" novalidate><h2>Προσφορά στεγαστικού</h2><p class="hint" style="margin-bottom:14px">Θα επικοινωνήσει μαζί σου το γραφείο μας για να δούμε τις διαθέσιμες επιλογές.</p><div class="form-grid">'+
+  '<label class="fld"><span>Ονοματεπώνυμο</span><input id="lName" autocomplete="name" maxlength="80"></label>'+
+  '<label class="fld"><span>Τηλέφωνο</span><input id="lPhone" type="tel" autocomplete="tel" maxlength="30"></label>'+
+  '<label class="fld full"><span>Email (προαιρετικά)</span><input id="lMail" type="email" autocomplete="email" maxlength="80"></label>'+
+  '<label class="fld full"><span>Σχόλια (προαιρετικά)</span><textarea id="lNote" maxlength="300"></textarea></label>'+
+  '<input class="honey" id="lHp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+  '<div class="full"><p class="hint">Ποσό '+eur(o.amt)+' · '+o.yrs+' έτη · επιτόκιο '+o.rate+'%'+(o.code?' · αγγελία '+esc(o.code):'')+'</p><p class="err" id="lErr"></p><button class="btn" id="lBtn" type="submit">Αποστολή</button></div></div></form>';
+  $('#modal').classList.add('open'); document.body.style.overflow='hidden'; $('#modal').scrollTop=0;
+  $('#closeD').onclick=closeDetail;
+  $('#lform').onsubmit=async e=>{
+    e.preventDefault(); const err=$('#lErr'); err.textContent=''; if($('#lHp').value) return;
+    const name=$('#lName').value.trim(), phone=$('#lPhone').value.trim(), mail=$('#lMail').value.trim();
+    if(!name){err.textContent='Γράψε το όνομά σου.';return}
+    if(!phone){err.textContent='Γράψε ένα τηλέφωνο επικοινωνίας.';return}
+    if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='Το email δεν φαίνεται σωστό.';return}
+    const msg=['Στεγαστικό: '+eur(o.amt)+' · '+o.yrs+' έτη · επιτόκιο '+o.rate+'%',o.code?'Αγγελία: '+o.code:'',$('#lNote').value.trim()].filter(Boolean).join('\n');
+    const b=$('#lBtn'); b.disabled=true; b.textContent='Αποστολή…';
+    try{
+      await db.collection('inquiries').add({listingId:'',listingCode:'ΣΤΕΓΑΣΤΙΚΟ',listingTitle:'Προσφορά στεγαστικού',name,phone,email:mail,message:msg,kind:'loan',data:{amt:o.amt,yrs:o.yrs,rate:o.rate,code:o.code||''},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      $('#lform').innerHTML='<h2>Ευχαριστούμε!</h2><p class="ok">Λάβαμε το αίτημά σου και θα επικοινωνήσουμε μαζί σου σύντομα.</p><button class="btn" type="button" id="lOk">Κλείσιμο</button>';
+      $('#lOk').onclick=closeDetail;
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
+  };
+}
+
 /* ---------------- ανάθεση ακινήτου ---------------- */
 function openAssign(){
   history.replaceState(null,'',location.pathname+location.search);
@@ -1172,6 +1246,7 @@ function openAssign(){
 }
 $('#reqBtn').onclick=openRequest;
 $('#ownBtn').onclick=openAssign;
+$('#navLoan').onclick=()=>{show('search');setTimeout(()=>$('#loanSec').scrollIntoView({behavior:'smooth',block:'center'}),50)};
 $('#navReq').onclick=openRequest;
 $('#navAssign').onclick=openAssign;
 
@@ -1192,7 +1267,7 @@ function crmSub(){
   crmUnsub.forEach(f=>f&&f());crmUnsub=[];crmB=[];crmS=[];crmI=[];
   if(!isCrm) return;
   crmUnsub.push(db.collection('crm_buyers').onSnapshot(s=>{crmB=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='crm')renderCrm()},e=>{console.error(e);if(view==='crm')toast('Δεν φορτώθηκε το πελατολόγιο. Έλεγξε τους κανόνες Firestore.',6000)}));
-  crmUnsub.push(db.collection('inquiries').orderBy('createdAt','desc').onSnapshot(s=>{crmI=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==='request'||x.kind==='assign');if(view==='crm')renderCrm()},e=>console.error(e)));
+  crmUnsub.push(db.collection('inquiries').orderBy('createdAt','desc').onSnapshot(s=>{crmI=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==='request'||x.kind==='assign'||x.kind==='loan');if(view==='crm')renderCrm()},e=>console.error(e)));
   crmUnsub.push(db.collection('crm_sellers').onSnapshot(s=>{crmS=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='crm')renderCrm()},e=>console.error(e)));
 }
 function phoneDigits(p){let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='30'+d;return d}
@@ -1223,7 +1298,7 @@ function renderInbox(){
   $('#cnI').textContent=open.length;$('#cnI').classList.toggle('hidden',!open.length);
   const el=$('#crmInbox');
   el.innerHTML=crmI.length?crmI.map(i=>{const d=i.data||{};const A=i.kind==='assign';
-    return '<article class="ccard'+(i.handled?'':' g')+'" style="--c:'+(i.handled?'#8A8F94':'#3F7FB8')+'" data-iid="'+i.id+'"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>'+esc(i.name||'')+'</h3><span class="due">'+(A?'Ανάθεση':'Ζήτηση')+'</span>'+(i.handled?'<span class="due">Καταχωρήθηκε</span>':'<span class="due today">Νέο</span>')+'</div>'+
+    return '<article class="ccard'+(i.handled?'':' g')+'" style="--c:'+(i.handled?'#8A8F94':'#3F7FB8')+'" data-iid="'+i.id+'"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>'+esc(i.name||'')+'</h3><span class="due">'+(A?'Ανάθεση':i.kind==='loan'?'Στεγαστικό':'Ζήτηση')+'</span>'+(i.handled?'<span class="due">Καταχωρήθηκε</span>':'<span class="due today">Νέο</span>')+'</div>'+
     '<div class="meta"><span>'+fmtD(i.createdAt)+'</span>'+(i.phone?'<span><a href="tel:'+esc(i.phone)+'">'+esc(i.phone)+'</a></span>':'')+(i.email?'<span>'+esc(i.email)+'</span>':'')+'</div>'+
     '<div class="note2">'+esc(i.message||'')+'</div><div class="acts"><button class="btn small" data-addcrm="1" type="button">Προσθήκη στο Πελατολόγιο</button><button class="btn small line" data-done="1" type="button">'+(i.handled?'Σήμανση ως νέο':'Διεκπεραιώθηκε')+'</button><button class="btn small line danger" data-delinq="1" type="button">Διαγραφή</button></div></article>'}).join(''):'<p class="sub" style="margin:20px 0">Δεν υπάρχουν εισερχόμενα αιτήματα ακόμα.</p>';
 }
@@ -1391,6 +1466,7 @@ $('#crmInbox').onclick=async e=>{
   if(e.target.closest('[data-addcrm]')){
     const d=i.data||{};
     if(i.kind==='assign'){crmTab='S';renderCrm();crmFromInq=i.id;crmOpen(null,{name:i.name,phone:i.phone,email:i.email,ptype:d.type,area:d.area,address:d.addr,sqm:numOf(d.sqm),askPrice:numOf(d.price),stage:'Νέα επαφή',prio:'yellow',notes:(d.mode?'Θέλει να '+d.mode.toLowerCase()+'. ':'')+i.message.split('\n').slice(5).join(' ')})}
+    else if(i.kind==='loan'){crmTab='B';renderCrm();crmFromInq=i.id;crmOpen(null,{name:i.name,phone:i.phone,email:i.email,kind:'Αγορά',pay:'Στεγαστικό χωρίς προέγκριση',budget:d.amt||'',prio:'yellow',reason:i.message})}
     else{crmTab='B';renderCrm();crmFromInq=i.id;crmOpen(null,{name:i.name,phone:i.phone,email:i.email,kind:d.mode,areas:d.area,budget:numOf(d.budget),minSqm:numOf(d.sqm),prio:'yellow',reason:i.message})}
   }
 };
@@ -1413,6 +1489,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#crmModal').cla
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduce){cancelAnimationFrame(raf);draw()}});
 })();
 
+$('#loanSec').innerHTML=loanHtml('lh',0);loanInit('lh',0,'');
 buildMore(); buildRanges(); fillCats(); renderResults();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
