@@ -608,7 +608,7 @@ footer b{color:#fff}
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:20</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 22:35</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -884,7 +884,7 @@ async function sendInterest(l){
   try{
     const ref=await addInquiry({listingId:l.id,listingCode:l.code||'',listingTitle:l.title,name,phone,email:mail,message:msg,handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     $('#iform').innerHTML=doneHtml('Επιβεβαίωση ενδιαφέροντος','Το ενδιαφέρον σου καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','',ref);
-  }catch(e){ console.error(e); err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.'; b.disabled=false; b.textContent='Αποστολή ενδιαφέροντος'; }
+  }catch(e){ console.error(e); err.textContent='Δεν στάλθηκε ('+((e&&e.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.'; b.disabled=false; b.textContent='Αποστολή ενδιαφέροντος'; }
 }
 
 /* ---------------- auth ---------------- */
@@ -1221,11 +1221,13 @@ document.addEventListener('input',e=>{
 /* ---- κωδικός αιτήματος & ένδειξη "το είδαμε" ---- */
 const REQ_KIND={request:'Ζήτηση ακινήτου',assign:'Ανάθεση ακινήτου',loan:'Αίτημα στεγαστικού',contact:'Μήνυμα επικοινωνίας'};
 async function addInquiry(obj){
-  const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='',ok=false;
-  for(let t=0;t<6&&!ok;t++){
+  const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
+  for(let t=0;t<5;t++){
     code='';for(let i=0;i<6;i++)code+=AL[Math.floor(Math.random()*AL.length)];
-    try{await db.collection('request_status').doc(code).set({kind:obj.kind||'interest',status:'received',createdAt:firebase.firestore.FieldValue.serverTimestamp(),title:String(REQ_KIND[obj.kind]||'Ενδιαφέρον για αγγελία').slice(0,60)});ok=true}catch(e){if(t===5)throw e}
+    let ex=false;try{ex=(await db.collection('request_status').doc(code).get()).exists}catch(e){}
+    if(!ex)break;
   }
+  await db.collection('request_status').doc(code).set({kind:obj.kind||'interest',status:'received',createdAt:firebase.firestore.FieldValue.serverTimestamp(),title:String(REQ_KIND[obj.kind]||'Ενδιαφέρον για αγγελία').slice(0,60)});
   obj.code=code;
   await db.collection('inquiries').add(obj);
   try{const l=JSON.parse(localStorage.getItem('abReqs')||'[]');l.unshift({code,title:REQ_KIND[obj.kind]||'Ενδιαφέρον για αγγελία'});localStorage.setItem('abReqs',JSON.stringify(l.slice(0,5)));trackInit()}catch(e){}
@@ -1329,7 +1331,7 @@ function openRequest(){
       const ref=await addInquiry({listingId:'',listingCode:'ΖΗΤΗΣΗ',listingTitle:'Ζήτηση ακινήτου',name,phone,email:mail,message:msg,kind:'request',data:{mode:$('#rMode').value,cat:$('#rCat').value,area:$('#rArea').value.trim(),sqm:$('#rSqm').value.trim(),budget:$('#rBud').value.trim()},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       $('#rform').innerHTML=doneHtml('Επιβεβαίωση ζήτησης','Η ζήτησή σου καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου μόλις βρούμε κάτι που ταιριάζει.','rOk',ref);
       $('#rOk').onclick=closeDetail;
-    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ζήτησης'}
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε ('+((ex&&ex.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ζήτησης'}
   };
 }
 
@@ -1387,7 +1389,7 @@ function openLoanReq(o){
       const ref=await addInquiry({listingId:'',listingCode:'ΣΤΕΓΑΣΤΙΚΟ',listingTitle:'Προσφορά στεγαστικού',name,phone,email:mail,message:msg,kind:'loan',data:{amt:o.amt,yrs:o.yrs,rate:o.rate,code:o.code||''},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       $('#lform').innerHTML=doneHtml('Επιβεβαίωση αιτήματος','Το αίτημά σου για στεγαστικό καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','lOk',ref);
       $('#lOk').onclick=closeDetail;
-    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε ('+((ex&&ex.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
   };
 }
 
@@ -1425,7 +1427,7 @@ function openAssign(){
       const ref=await addInquiry({listingId:'',listingCode:'ΑΝΑΘΕΣΗ',listingTitle:'Ανάθεση ακινήτου',name,phone,email:mail,message:msg,kind:'assign',data:{mode:g('aMode'),cat:g('aCat'),type:g('aType'),area:g('aArea'),addr:g('aAddr'),sqm:g('aSqm'),price:g('aPrice')},handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       $('#aform').innerHTML=doneHtml('Επιβεβαίωση ανάθεσης','Η ανάθεσή σου καταχωρήθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','aOk',ref);
       $('#aOk').onclick=closeDetail;
-    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ανάθεσης'}
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε ('+((ex&&ex.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή ανάθεσης'}
   };
 }
 $('#reqBtn').onclick=openRequest;
@@ -1722,7 +1724,7 @@ function socialHtml(){return Object.keys(SOCIAL).filter(k=>SOCIAL[k]).map(k=>'<a
     try{
       const ref=await addInquiry({listingId:'',listingCode:'ΕΠΙΚΟΙΝΩΝΙΑ',listingTitle:'Μήνυμα από φόρμα επικοινωνίας',name,phone,email:mail,message:msg,kind:'contact',handled:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       $('#cform').innerHTML=doneHtml('Επιβεβαίωση μηνύματος','Το μήνυμά σου στάλθηκε. Θα επικοινωνήσουμε μαζί σου σύντομα.','',ref,'full');
-    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
+    }catch(ex){console.error(ex);err.textContent='Δεν στάλθηκε ('+((ex&&ex.code)||'σφάλμα')+'). Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.';b.disabled=false;b.textContent='Αποστολή'}
   };
 })();
 function openPrivacy(){
