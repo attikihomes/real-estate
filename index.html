@@ -385,6 +385,17 @@ header.top{background:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.55)),var(--m
 .bmenu button{background:none;border:0;text-align:left;padding:12px 14px;font-size:16px;color:#1b1e21;border-radius:8px;cursor:pointer}.bmenu button:hover{background:#eef0f1}
 .bmenu hr{border:0;border-top:1px solid #e3e5e7;margin:4px 8px}.bmenu .hl{font-weight:700}
 }
+
+.about{display:grid;grid-template-columns:1fr 340px;gap:28px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:30px;margin:0 0 30px;align-items:stretch}
+.about h2{font-size:30px;margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid #e4e6e8}
+.about p{margin:14px 0 0;color:var(--ink);max-width:62ch;line-height:1.65;font-size:16px}
+.about .aq{font-weight:600}.about .asig{color:var(--muted);margin-bottom:18px}.about .asig b{color:var(--ink)}
+.aboutCard{background:linear-gradient(rgba(8,8,10,.55),rgba(8,8,10,.7)),var(--marbleimg) center/cover #17181b;border-radius:14px;color:#fff;padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.aboutCard img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.aboutCard b{letter-spacing:.2em;font-size:17px;margin-top:6px}.aboutCard small{letter-spacing:.4em;color:#7fa8d8;font-size:11px}
+.aboutCard hr{width:60%;border:0;border-top:1px solid rgba(255,255,255,.25);margin:12px 0}
+.aboutCard a,.aboutCard span{color:#fff;text-decoration:none;font-size:15px}.aboutCard .btn{margin-top:14px}
+@media(max-width:860px){.about{grid-template-columns:1fr;padding:22px}.about h2{font-size:26px}}
 </style>
 </head>
 <body>
@@ -477,7 +488,26 @@ header.top{background:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.55)),var(--m
     <div class="cards" id="cards"></div>
     <div id="mapView" class="hidden"></div>
     <div id="loanSec"></div>
-    <div class="reqbox"><div><h3>Η εταιρεία μας</h3><p style="color:var(--ink);max-width:70ch">Αναλαμβάνουμε την πώληση, την ενοικίαση και την αντιπαροχή του ακινήτου σας με τους καλύτερους όρους της αγοράς. Καλέστε μας στο <a href="tel:+302105782282"><b>210 578 2282</b></a>. Θα χαρούμε να σας υποδεχτούμε στο γραφείο μας, Λεωφ. Πετρούπολεως 20, Ίλιον.</p></div><button class="btn" id="ownBtn" type="button">Ανάθεση του ακινήτου σου</button></div>
+    <section class="about" id="aboutSec">
+      <div class="aboutTxt">
+        <h2>Η εταιρεία μας</h2>
+        <p>Με πάνω από 30 χρόνια παρουσίας στον χώρο των ακινήτων, η Attiki Brokers Real Estate βασίζει τη δουλειά της στην εμπιστοσύνη, τη συνέπεια και τη διαφάνεια.</p>
+        <p>Ιδρυτής και ιδιοκτήτης του γραφείου είναι ο <b>Κωνσταντίνος Μπούρης</b>, με βαθιά γνώση και εμπειρία στον χώρο του real estate.</p>
+        <p>Ακούμε τις ανάγκες κάθε πελάτη ξεχωριστά και του προσφέρουμε ολοκληρωμένες υπηρεσίες, με σεβασμό και ειλικρινή ενημέρωση σε κάθε βήμα.</p>
+        <p class="aq">Η αγορά αλλάζει. Οι αξίες μας μένουν ίδιες.</p>
+        <p class="asig">Με εκτίμηση,<br><b>η ομάδα του Attiki Brokers</b></p>
+        <button class="btn" id="ownBtn" type="button">Ανάθεση του ακινήτου σου</button>
+      </div>
+      <aside class="aboutCard">
+        <img id="aboutLogo" alt="Attiki Brokers Real Estate">
+        <b>ATTIKI • BROKERS</b><small>REAL ESTATE</small>
+        <hr>
+        <a href="tel:+302105782282">210 578 2282</a>
+        <a href="tel:+306937238773">693 723 8773</a>
+        <span>Πετρούπολεως 20, Ίλιον 13123</span>
+        <button type="button" class="btn line small" id="aboutMore">Ώρες &amp; επικοινωνία</button>
+      </aside>
+    </section>
     <div class="reqbox"><div><h3>Δεν βρίσκεις αυτό που ψάχνεις;</h3><p>Πες μας τι ακίνητο θέλεις και θα επικοινωνήσουμε μαζί σου μόλις βρούμε κάτι που ταιριάζει.</p></div><button class="btn" id="reqBtn" type="button">Ζήτηση ακινήτου</button></div>
   </div>
 </section>
@@ -624,7 +654,7 @@ header.top{background:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.55)),var(--m
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 29/11 23:40</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 30/11 15:00</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -837,6 +867,7 @@ function openDetail(id){
      '<span class="tag '+(l.mode==='rent'?'rent':'')+'" style="position:static;display:inline-block">'+(l.mode==='rent'?'Ενοικίαση':'Πώληση')+'</span>'+
      '<h2>'+esc(l.title)+'</h2><div class="price" style="font-size:28px">'+eur(l.price)+(l.mode==='rent'?' <small>/ μήνα</small>':'')+'</div>'+(ppsqm?'<div class="ppm" style="font-size:15px">'+esc(ppsqm)+'</div>':'')+
      '<div class="loc" style="color:var(--muted)">'+esc([l.street,l.area].filter(Boolean).join(', '))+'</div>'+
+     '<button type="button" class="btn line small" id="shareL" style="margin:10px 0 4px">🔗 Αντιγραφή συνδέσμου αγγελίας</button>'+
      fx+
      (feats.length?'<h3 style="margin-top:14px">Χαρακτηριστικά</h3><ul class="chk">'+feats.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+
      (l.description?'<h3 style="margin-top:14px">Περιγραφή</h3><p style="white-space:pre-wrap">'+esc(l.description)+'</p>':'')+
@@ -855,6 +886,10 @@ function openDetail(id){
   $('#modal').scrollTop=0;
   paintGal();
   $('#closeD').onclick=closeDetail;
+  $('#shareL').onclick=()=>{const u=location.origin+location.pathname+'#l='+l.id;
+    const ok=()=>toast('Ο σύνδεσμος αντιγράφηκε ✓');
+    const fb=()=>{const t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){toast(u,8000)}t.remove()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,fb);else fb()};
   if($('#gPrev')){$('#gPrev').onclick=()=>gGo(-1);$('#gNext').onclick=()=>gGo(1)}
   $$('#gStrip [data-gi]').forEach(b=>b.onclick=()=>{gIdx=+b.dataset.gi;paintGal()});
   $('#iform').onsubmit=e=>{e.preventDefault();sendInterest(l)};
@@ -1262,6 +1297,7 @@ function setStatus(i,handled){ if(i&&i.code)db.collection('request_status').doc(
 const ST_TXT={received:['✓','Παραλήφθηκε','Το αίτημά σας παραλήφθηκε.'],seen:['✓✓','Το είδαμε!','Η ομάδα του Attiki Brokers θα επικοινωνήσει σύντομα μαζί σας.'],done:['✓✓','Διεκπεραιώθηκε','Ευχαριστούμε! Το αίτημά σας διεκπεραιώθηκε.']};
 function stHtml(code,st){const t=ST_TXT[st]||ST_TXT.received;return '<span class="stk '+(st||'received')+'">'+t[0]+'</span> <b>'+t[1]+'</b> · <span style="opacity:.8">'+t[2]+'</span> <span class="stcode">Κωδικός: <b>'+esc(code)+'</b></span>'}
 let trackUnsubs=[];
+$('#aboutLogo')&&($('#aboutLogo').src=document.querySelector('.top .brand img').src);$('#aboutMore')&&($('#aboutMore').onclick=()=>show('contact'));
 $('#lkBtn')&&($('#lkBtn').onclick=lookupCode);
 function trackInit(){
   const box=$('#reqTrack');if(!box)return;
