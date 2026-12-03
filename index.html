@@ -281,11 +281,15 @@ body.staff #navFav{display:none}
 .sheet{background:var(--marble);max-width:1000px;margin:0 auto;min-height:100%;position:relative}
 @media(min-width:1040px){.sheet{margin:24px auto;min-height:0;border-radius:18px;overflow:hidden}}
 .sheet .close{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:var(--shadow);font-size:22px}
-.gal{background:#0C1612;position:relative}
-.gal .main{aspect-ratio:16/10;max-height:520px;width:100%;display:block;margin:0 auto;object-fit:contain;background:#0C1612}
-.gal .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px}
+.gal{background:#0C1612;position:relative;overflow:hidden}
+.gal::before{content:"";position:absolute;inset:-30px;background:var(--gbg,none) center/cover;filter:blur(26px) brightness(.55) saturate(1.1)}
+.gal .main{position:relative;z-index:1;aspect-ratio:16/10;max-height:520px;width:100%;display:block;margin:0 auto;object-fit:contain;background:transparent}
+.gal .nav{z-index:2;position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px}
 .gal .prev{left:10px}.gal .next{right:10px}
-.gal .cnt{position:absolute;right:12px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px}
+.gal .cnt{z-index:2;position:absolute;right:12px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px}
+.card .ph.pt::before,.list-item .im.pt::before{content:"";position:absolute;inset:-14px;background:var(--bg) center/cover;filter:blur(16px) brightness(.65)}
+.card .ph.pt,.list-item .im.pt{position:relative;overflow:hidden}
+.card .ph.pt img,.list-item .im.pt img{position:relative;z-index:1;object-fit:contain}
 .strip{display:flex;gap:6px;overflow:auto;padding:8px;background:#0C1612}
 .strip button{flex:none;width:76px;height:56px;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;background:#222}
 .strip button[aria-current=true]{border-color:var(--brass)}
@@ -669,7 +673,7 @@ header.top{background:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.55)),var(--m
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 03/12 14:05</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 03/12 14:20</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -919,7 +923,7 @@ function openDetail(id){
 }
 function paintGal(){
   if(!gList.length) return;
-  $('#gMain').src=gList[gIdx]; $('#gCnt').textContent=(gIdx+1)+' / '+gList.length;
+  $('#gMain').src=gList[gIdx]; const gg=$('#gMain').parentElement; if(gg)gg.style.setProperty('--gbg','url("'+String(gList[gIdx]).replace(/"/g,'%22')+'")'); $('#gCnt').textContent=(gIdx+1)+' / '+gList.length;
   $$('#gStrip [data-gi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.gi===gIdx));
 }
 function gGo(d){gIdx=(gIdx+d+gList.length)%gList.length;paintGal()}
@@ -1285,6 +1289,14 @@ async function setStatus(id,patch,okMsg){
   try{ await db.collection('listings').doc(id).update(patch); toast(okMsg); }catch(e){console.error(e);toast('Η αλλαγή δεν αποθηκεύτηκε. Ξαναδοκίμασε.',5000)}
 }
 
+
+/* στενές/κάθετες φωτογραφίες (π.χ. κατόψεις): εμφάνιση ολόκληρης με θολό φόντο της ίδιας εικόνας */
+document.addEventListener('load',e=>{
+  const i=e.target;if(!i||i.tagName!=='IMG')return;
+  const p=i.parentElement;if(!p||!p.matches||!p.matches('.card .ph,.list-item .im'))return;
+  if(i.naturalHeight>i.naturalWidth*1.05){p.classList.add('pt');p.style.setProperty('--bg','url("'+String(i.currentSrc||i.src).replace(/"/g,'%22')+'")')}
+  else{p.classList.remove('pt')}
+},true);
 /* ---------------- global click handling ---------------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-open],[data-fav],[data-edit],[data-del],[data-approve],[data-reject],[data-unpub],[data-owner],[data-handle],[data-delinq]'); if(!t) return;
