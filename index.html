@@ -667,7 +667,7 @@ header.top{background:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.55)),var(--m
 <div><h4>Attiki Brokers Real Estate</h4>Αττική Κτηματομεσιτική<br>Πάνω από 30 χρόνια εμπειρίας.</div>
 <div><h4>Επικοινωνία</h4><a href="#" id="fContact">Φόρμα επικοινωνίας</a><br><a href="tel:+302105782282">210 578 2282</a><br><a href="tel:+306937238773">693 723 8773</a><br><a href="mailto:attiki.brokers@gmail.com">attiki.brokers@gmail.com</a></div>
 <div><h4>Γραφείο</h4>Πετρούπολεως 20, Ίλιον 13123<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%CE%A0%CE%B5%CF%84%CF%81%CE%BF%CF%85%CF%80%CF%8C%CE%BB%CE%B5%CF%89%CF%82+20+%CE%8A%CE%BB%CE%B9%CE%BF%CE%BD">Δες το στον χάρτη</a></div>
-</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 03/12 11:55</span></p></div></footer>
+</div><p style="margin:16px 0 0;font-size:13px">Οι αγγελίες είναι ενδεικτικές και δεν αποτελούν δεσμευτική προσφορά. <span style="opacity:.55">· έκδοση 03/12 13:35</span></p></div></footer>
 
 <!-- DETAIL -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Στοιχεία αγγελίας"><div class="sheet" id="sheet"></div></div>
@@ -1298,7 +1298,7 @@ document.addEventListener('click',async e=>{
     try{ const s=await db.collection('listings').doc(d.owner).collection('private').doc('contact').get(); const c=s.data()||{};
       box.innerHTML='Ιδιοκτήτης: <b>'+esc(c.name||'—')+'</b> · '+(c.phone?'<a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a>':'—')+' · '+esc(c.email||''); }
     catch(err){ box.textContent='Δεν φορτώθηκαν τα στοιχεία.'; } return }
-  if(d.handle){ const i=inqs.find(x=>x.id===d.handle); setStatus(i,!i.handled); return db.collection('inquiries').doc(d.handle).update({handled:!i.handled,seen:true}).catch(()=>toast('Η αλλαγή δεν αποθηκεύτηκε.')) }
+  if(d.handle){ const i=inqs.find(x=>x.id===d.handle); setReqStatus(i,!i.handled); return db.collection('inquiries').doc(d.handle).update({handled:!i.handled,seen:true}).catch(()=>toast('Η αλλαγή δεν αποθηκεύτηκε.')) }
   if(d.delinq){ if(confirm('Να διαγραφεί αυτό το μήνυμα;')) db.collection('inquiries').doc(d.delinq).delete().catch(()=>toast('Η διαγραφή δεν ολοκληρώθηκε.')); }
 });
 
@@ -1369,7 +1369,7 @@ function markSeen(list){
     db.collection('request_status').doc(i.code).update({status:i.handled?'done':'seen'}).catch(()=>{});
   }});
 }
-function setStatus(i,handled){ if(i&&i.code)db.collection('request_status').doc(i.code).update({status:handled?'done':'seen'}).catch(()=>{}) }
+function setReqStatus(i,handled){ if(i&&i.code)db.collection('request_status').doc(i.code).update({status:handled?'done':'seen'}).catch(()=>{}) }
 const ST_TXT={received:['✓','Παραλήφθηκε','Το αίτημά σας παραλήφθηκε.'],seen:['✓✓','Το είδαμε!','Η ομάδα του Attiki Brokers θα επικοινωνήσει σύντομα μαζί σας.'],done:['✓✓','Διεκπεραιώθηκε','Ευχαριστούμε! Το αίτημά σας διεκπεραιώθηκε.']};
 function stHtml(code,st){const t=ST_TXT[st]||ST_TXT.received;return '<span class="stk '+(st||'received')+'">'+t[0]+'</span> <b>'+t[1]+'</b> · <span style="opacity:.8">'+t[2]+'</span> <span class="stcode">Κωδικός: <b>'+esc(code)+'</b></span>'}
 let trackUnsubs=[];
@@ -1760,7 +1760,7 @@ async function crmSave(){
   try{
     if(crmEdit) await db.collection(crmCol()).doc(crmEdit.id).update(d);
     else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();d.createdBy=user.email;await db.collection(crmCol()).add(d)}
-    if(crmFromInq){try{const q=crmI.find(z=>z.id===crmFromInq);setStatus(q,true);await db.collection('inquiries').doc(crmFromInq).update({handled:true,seen:true})}catch(x){console.error(x)}}
+    if(crmFromInq){try{const q=crmI.find(z=>z.id===crmFromInq);setReqStatus(q,true);await db.collection('inquiries').doc(crmFromInq).update({handled:true,seen:true})}catch(x){console.error(x)}}
     crmClose();toast('Αποθηκεύτηκε.');
   }catch(e){console.error(e);$('#cmErr').textContent='Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ότι έχεις δικαίωμα πρόσβασης.'}
   finally{b.disabled=false}
@@ -1794,7 +1794,7 @@ $('#crmList').onclick=async e=>{
 };
 $('#crmInbox').onclick=async e=>{
   const card=e.target.closest('.ccard');if(!card)return;const i=crmI.find(x=>x.id===card.dataset.iid);if(!i)return;
-  if(e.target.closest('[data-done]')){try{setStatus(i,!i.handled);await db.collection('inquiries').doc(i.id).update({handled:!i.handled,seen:true})}catch(x){toast('Δεν άλλαξε.')}return}
+  if(e.target.closest('[data-done]')){try{setReqStatus(i,!i.handled);await db.collection('inquiries').doc(i.id).update({handled:!i.handled,seen:true})}catch(x){toast('Δεν άλλαξε.')}return}
   if(e.target.closest('[data-delinq]')){if(confirm('Να διαγραφεί αυτό το αίτημα;'))try{await db.collection('inquiries').doc(i.id).delete()}catch(x){toast('Δεν διαγράφηκε.')}return}
   if(e.target.closest('[data-addcrm]')){
     const d=i.data||{};
